@@ -358,77 +358,65 @@
    ]
   ]
  },
- "liv": {
-  "report_title": "October 2026 Metro Vancouver rent report",
+ "text": {
+  "gauge_intro": [
+   "October’s sales-to-active listings ratio was 13.4%, in the lower half of the balanced range. Detached homes, at 11.6%, were just under the 12% level usually linked to downward price pressure, while attached homes were the firmest at 16.5%.",
+   "10 月销售与在售房源比率为 13.4%，处于供需平衡区间的偏低一侧。独立屋为 11.6%，略低于通常对应价格下行压力的 12%；联排及半独立住宅最为坚挺，为 16.5%。"
+  ],
+  "rent_notes": [],
+  "take": [
+   [
+    "October was quiet on both sides. Sales fell 10.2% from a year ago and new listings fell 11.6%, so buyers and sellers both held back. Active listings are 4.3% below last October but still 24% above the 10-year seasonal average, so buyers have more choice than in a typical October.",
+    "10 月买卖双方都比较观望。成交量较去年同期下降 10.2%，新增房源下降 11.6%。在售房源较去年 10 月减少 4.3%，但仍比十年季节性平均高 24%，因此买家的选择比往年同期更多。"
+   ],
+   [
+    "With a sales-to-active ratio of 13.4%, the market sits at the lower end of balanced. Detached homes are just under the 12% mark, where conditions favour buyers most; attached homes are the firmest at 16.5%.",
+    "销售与在售房源比率为 13.4%，市场处于供需平衡的偏低一侧。独立屋略低于 12%，是对买家最有利的类别；联排及半独立住宅最为坚挺，为 16.5%。"
+   ],
+   [
+    "Benchmark prices are 5.2% lower than a year ago, with detached homes down 7.0%, attached homes down 5.5% and apartments down 5.9%. On the rental side, one-bedroom asking rents across Metro Vancouver are down 6.3% from a year ago, while Vancouver two-bedrooms are up 5.2%.",
+    "基准价格较去年同期下降 5.2%，其中独立屋下降 7.0%，联排及半独立住宅下降 5.5%，公寓下降 5.9%。租金方面，大温哥华一居室挂牌租金较去年同期下降 6.3%，而温哥华两居室上涨 5.2%。"
+   ],
+   [
+    "If you’re thinking of buying or selling, send us your address or the area you’re watching and we’ll walk you through what this means for your own situation.",
+    "如果您正考虑买房或卖房，欢迎把地址或您关注的区域发给我们，我们会为您分析这些数据对您个人情况的意义。"
+   ]
+  ]
+ },
+ "rent": {
+  "source": "liv.rent",
+  "source_line": [
+   "liv.rent, October 2026 Metro Vancouver rent report.",
+   "liv.rent，2026 年 10 月大温哥华租金报告。"
+  ],
   "report_url": "https://liv.rent/blog/rent-reports/october-2026-metro-vancouver-rent-report",
-  "metro_1bed": "$2,083",
-  "metro_1bed_mom": "−0.12%",
-  "metro_1bed_yoy": "−6.3%",
-  "metro_1bed_yoy_amt": "−$140",
-  "metro_1bed_furn": "$2,151",
-  "metro_1bed_furn_mom": "−1.30%",
-  "van_1bed": "$2,329",
-  "van_1bed_yoy": "−2.6%",
-  "van_2bed": "$3,125",
-  "van_2bed_yoy": "+5.2%",
-  "van_2bed_prev": "$2,970",
-  "psf_metro": "$2.73",
-  "psf_van": "$3.50",
-  "psf_nv": "$3.49",
-  "psf_wv": "$2.10",
-  "top3": [
+  "table_title": [
+   "Average unfurnished asking rent by city, October 2026",
+   "各城市不带家具平均挂牌租金，2026 年 10 月"
+  ],
+  "headers": [
    [
-    "West Vancouver",
-    "$2,532"
+    "City",
+    "城市"
    ],
    [
-    "North Vancouver",
-    "$2,452"
+    "1-bed",
+    "一居室"
    ],
    [
-    "Vancouver",
-    "$2,329"
+    "2-bed",
+    "两居室"
+   ],
+   [
+    "3-bed",
+    "三居室"
+   ],
+   [
+    "1-bed, year over year",
+    "一居室同比"
    ]
   ],
-  "yoy_range": [
-   "−2.6%",
-   "−16.6%"
-  ],
-  "mom": {
-   "up": [
-    [
-     "West Vancouver",
-     "+2.73%"
-    ],
-    [
-     "Coquitlam",
-     "+1.10%"
-    ]
-   ],
-   "down": [
-    [
-     "Richmond",
-     "−2.64%"
-    ],
-    [
-     "Burnaby",
-     "−2.26%"
-    ]
-   ]
-  },
-  "hoods": {
-   "high": [
-    "West Point Grey/UBC",
-    "$2,600"
-   ],
-   "low": [
-    "Sunset–Victoria Fraserview",
-    "$1,717"
-   ],
-   "kits": "$2,534",
-   "downtown": "$2,496"
-  },
-  "cities": [
+  "rows": [
    [
     "Vancouver",
     "温哥华",
@@ -502,88 +490,13 @@
     "−4.47%"
    ]
   ],
-  "vhoods": [
-   [
-    "West Point Grey/UBC",
-    "西点格雷 / UBC",
-    "$2,600",
-    "$3,480",
-    "$4,567"
-   ],
-   [
-    "Kitsilano",
-    "基斯兰奴",
-    "$2,534",
-    "$3,302",
-    "$4,140"
-   ],
-   [
-    "Downtown",
-    "市中心",
-    "$2,496",
-    "$3,455",
-    "$3,929"
-   ],
-   [
-    "Shaughnessy",
-    "萧纳西",
-    "$2,360",
-    "$2,935",
-    null
-   ],
-   [
-    "Mount Pleasant",
-    "Mount Pleasant",
-    "$2,328",
-    "$3,171",
-    "$3,064"
-   ],
-   [
-    "Fairview",
-    "Fairview",
-    "$2,195",
-    "$3,263",
-    null
-   ],
-   [
-    "Renfrew-Collingwood",
-    "Renfrew-Collingwood",
-    "$1,934",
-    "$2,338",
-    "$3,213"
-   ],
-   [
-    "Dunbar-Arbutus",
-    "Dunbar-Arbutus",
-    null,
-    "$3,086",
-    null
-   ]
-  ]
- },
- "text": {
-  "gauge_intro": [
-   "October’s sales-to-active listings ratio was 13.4%, in the lower half of the balanced range. Detached homes, at 11.6%, were just under the 12% level usually linked to downward price pressure, while attached homes were the firmest at 16.5%.",
-   "10 月销售与在售房源比率为 13.4%，处于供需平衡区间的偏低一侧。独立屋为 11.6%，略低于通常对应价格下行压力的 12%；联排及半独立住宅最为坚挺，为 16.5%。"
+  "table_note": [
+   "Year-over-year change is for unfurnished one-bedrooms, compared with October last year.",
+   "同比变化为不带家具一居室，与去年 10 月相比。"
   ],
-  "rent_notes": [],
-  "take": [
-   [
-    "October was quiet on both sides. Sales fell 10.2% from a year ago and new listings fell 11.6%, so buyers and sellers both held back. Active listings are 4.3% below last October but still 24% above the 10-year seasonal average, so buyers have more choice than in a typical October.",
-    "10 月买卖双方都比较观望。成交量较去年同期下降 10.2%，新增房源下降 11.6%。在售房源较去年 10 月减少 4.3%，但仍比十年季节性平均高 24%，因此买家的选择比往年同期更多。"
-   ],
-   [
-    "With a sales-to-active ratio of 13.4%, the market sits at the lower end of balanced. Detached homes are just under the 12% mark, where conditions favour buyers most; attached homes are the firmest at 16.5%.",
-    "销售与在售房源比率为 13.4%，市场处于供需平衡的偏低一侧。独立屋略低于 12%，是对买家最有利的类别；联排及半独立住宅最为坚挺，为 16.5%。"
-   ],
-   [
-    "Benchmark prices are 5.2% lower than a year ago, with detached homes down 7.0%, attached homes down 5.5% and apartments down 5.9%. On the rental side, one-bedroom asking rents across Metro Vancouver are down 6.3% from a year ago, while Vancouver two-bedrooms are up 5.2%.",
-    "基准价格较去年同期下降 5.2%，其中独立屋下降 7.0%，联排及半独立住宅下降 5.5%，公寓下降 5.9%。租金方面，大温哥华一居室挂牌租金较去年同期下降 6.3%，而温哥华两居室上涨 5.2%。"
-   ],
-   [
-    "If you’re thinking of buying or selling, send us your address or the area you’re watching and we’ll walk you through what this means for your own situation.",
-    "如果您正考虑买房或卖房，欢迎把地址或您关注的区域发给我们，我们会为您分析这些数据对您个人情况的意义。"
-   ]
+  "footnote": [
+   "These are asking rents from listings on liv.rent and other sites. They differ from what current tenants pay and from CMHC figures. Luxury listings over $5,000 a month, rooms and shared accommodation are excluded.",
+   "以上为 liv.rent 及其他网站上的挂牌租金，与现有租客实际支付的租金以及 CMHC 的数据不同。每月租金超过 5,000 加元的豪华房源、单间出租和合租均不在统计之内。"
   ]
  }
 }

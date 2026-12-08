@@ -11,7 +11,8 @@ ap.add_argument('data'); ap.add_argument('out')
 ap.add_argument('--mode', default='repo'); ap.add_argument('--archive', default=''); ap.add_argument('--draft', action='store_true')
 a = ap.parse_args()
 D = json.load(open(a.data))
-G, L = D['gvr'], D['liv']
+G, L = D['gvr'], D.get('rent') or D['liv']
+RS = L.get('source', 'liv.rent')
 SITE = 'https://www.vivianjiang.ca'
 
 
@@ -138,7 +139,7 @@ parts.append(section(
     f'<div style="{EYE}">{T("MONTHLY MARKET REPORT", "月度市场报告")}</div>'
     f'<h1 style="margin:0;font-family:\'Cormorant Garamond\',Georgia,serif;font-weight:400;font-size:clamp(44px,6vw,84px);line-height:1;letter-spacing:-0.01em">'
     f'{T("Metro Vancouver, " + month_en, "大温哥华，" + month_zh)}</h1>'
-    f'<p style="margin:0;color:#4A443B;font-size:19px">{T("Home sales, prices and rents across Metro Vancouver and its main areas, drawn from the Greater Vancouver REALTORS® and liv.rent.", "大温哥华及主要地区的房屋成交、价格与租金概况，数据来自大温哥华地产商会（GVR）和 liv.rent。")}</p>'
+    f'<p style="margin:0;color:#4A443B;font-size:19px">{T("Home sales, prices and rents across Metro Vancouver and its main areas, drawn from the Greater Vancouver REALTORS® and " + RS + ".", "大温哥华及主要地区的房屋成交、价格与租金概况，数据来自大温哥华地产商会（GVR）和 " + RS + "。")}</p>'
     f'</div>', pad='72px 24px 40px', gap=0))
 
 # --- at a glance
@@ -214,52 +215,21 @@ areas = (head(T('BY AREA', '分区概况'), T('Benchmark prices by area', '各�
 parts.append(section(areas, bg='#EAE3D7'))
 
 # --- rentals
-lv = L
-metro = card(T('METRO VANCOUVER · 1-BED', '大温哥华 · 一居室'), lv['metro_1bed'], [
-    T(f"{lv['metro_1bed_yoy']} vs. {prev_en} ({lv['metro_1bed_yoy_amt']})", f"较 {prev_zh} {lv['metro_1bed_yoy']}（{lv['metro_1bed_yoy_amt']}）"),
-    T(f"{lv['metro_1bed_mom']} vs. last month · unfurnished", f"较上月 {lv['metro_1bed_mom']} · 不带家具"),
-    T(f"Furnished: {lv['metro_1bed_furn']} ({lv['metro_1bed_furn_mom']} vs. last month)", f"带家具：{lv['metro_1bed_furn']}（较上月 {lv['metro_1bed_furn_mom']}）")])
-van1 = card(T('VANCOUVER · 1-BED', '温哥华 · 一居室'), lv['van_1bed'], [
-    T(f"{lv['van_1bed_yoy']} vs. {prev_en}", f"较 {prev_zh} {lv['van_1bed_yoy']}"), T('Unfurnished', '不带家具')])
-van2 = card(T('VANCOUVER · 2-BED', '温哥华 · 两居室'), lv['van_2bed'], [
-    T(f"{lv['van_2bed_yoy']} vs. {prev_en} ({lv['van_2bed_prev']})", f"较 {prev_zh} {lv['van_2bed_yoy']}（{lv['van_2bed_prev']}）"), T('Unfurnished', '不带家具')])
-psf = card(T('RENT PER SQ. FT.', '每平方英尺租金'), lv['psf_metro'], [
-    T('Metro Vancouver average', '大温哥华平均'),
-    T(f"Vancouver {lv['psf_van']} · North Vancouver {lv['psf_nv']} · West Vancouver {lv['psf_wv']}", f"温哥华 {lv['psf_van']} · 北温哥华 {lv['psf_nv']} · 西温哥华 {lv['psf_wv']}")])
-t3 = lv['top3']
-top_en = f"Among the Canadian cities liv.rent tracks, {t3[0][0]} ({t3[0][1]}), {t3[1][0]} ({t3[1][1]}) and {t3[2][0]} ({t3[2][1]}) have the highest one-bedroom asking rents."
-top_zh = f"在 liv.rent 追踪的加拿大城市中，一居室挂牌租金最高的是西温哥华（{t3[0][1]}）、北温哥华（{t3[1][1]}）和温哥华（{t3[2][1]}）。"
-yr = lv['yoy_range']
-yoy_en = f"Year over year, one-bedroom asking rents fell in all nine cities in the report, from {yr[0]} in Vancouver to {yr[1]} in Richmond."
-yoy_zh = f"与去年同期相比，报告所列九个城市的一居室挂牌租金全部下降，从温哥华的 {yr[0]} 到列治文的 {yr[1]}。"
-mm = lv['mom']
-mom_en = (f"Month over month, one-bedroom asking rents rose in West Vancouver ({mm['up'][0][1]}) and Coquitlam ({mm['up'][1][1]}) "
-          f"and fell in Richmond ({mm['down'][0][1]}) and Burnaby ({mm['down'][1][1]}).")
-mom_zh = (f"与上月相比，西温哥华（{mm['up'][0][1]}）和高贵林（{mm['up'][1][1]}）的一居室挂牌租金上升，"
-          f"列治文（{mm['down'][0][1]}）和本拿比（{mm['down'][1][1]}）下降。")
-hd = lv['hoods']
-hood_en = (f"In Vancouver, the highest one-bedroom asking rent was in {hd['high'][0]} ({hd['high'][1]}) and the lowest in {hd['low'][0]} ({hd['low'][1]}). "
-           f"Kitsilano was {hd['kits']} and Downtown {hd['downtown']}.")
-hood_zh = (f"在温哥华，一居室挂牌租金最高的是 {hd['high'][0]}（{hd['high'][1]}），最低的是 {hd['low'][0]}（{hd['low'][1]}）；"
-           f"基斯兰奴为 {hd['kits']}，市中心为 {hd['downtown']}。")
-LI = "padding:14px 0;border-top:1px solid #D9D0C2;color:#4A443B"
-if 'rent_notes' in X:
-    _notes = X['rent_notes']
-else:
-    _notes = [(top_en, top_zh), (yoy_en, yoy_zh), (mom_en, mom_zh), (hood_en, hood_zh)]
-notes_list = ''.join(f'<div style="{LI}">{T(e, z)}</div>' for e, z in _notes)
-rent_note = T('These are asking rents from listings on liv.rent and other sites. They differ from what current tenants pay and from CMHC figures. Luxury listings over $5,000 a month, rooms and shared accommodation are excluded.',
-              '以上为 liv.rent 及其他网站上的挂牌租金，与现有租客实际支付的租金以及 CMHC 的数据不同。每月租金超过 5,000 加元的豪华房源、单间出租和合租均不在统计之内。')
-rentals = (head(T('RENTALS', '租金'), T('Asking rents, from liv.rent', '租金概况（来源：liv.rent）')) +
-           (f'<div style="display:flex;flex-direction:column;border-bottom:1px solid #D9D0C2">{notes_list}</div>' if notes_list else '') +
-           (f'<div style="display:flex;flex-direction:column;gap:12px"><div style="font-weight:600">{T("Average unfurnished asking rent by city, " + month_en, "各城市不带家具平均挂牌租金，" + month_zh)}</div>' +
-            table([T('City', '城市'), T('1-bed', '一居室'), T('2-bed', '两居室'), T('3-bed', '三居室'), T('1-bed, year over year', '一居室同比')],
-                  [[T(e, z), a, b, c, y] for e, z, a, b, c, y in lv['cities']]) +
-            f'<div style="font-size:13px;color:#6A6258">{T("Year-over-year change is for unfurnished one-bedrooms, compared with October last year.", "同比变化为不带家具一居室，与去年 10 月相比。")}</div></div>') +
-           f'<div style="font-size:13px;color:#6A6258">{rent_note}</div>')
+rent_head = L.get('heading') or ['Asking rents, from ' + RS, '租金概况（来源：' + RS + '）']
+rent_rows = [[T(r[0], r[1])] + r[2:] for r in L['rows']]
+rent_foot = L['footnote']
+rentals = (head(T('RENTALS', '租金'), T(*rent_head)) +
+           f'<div style="display:flex;flex-direction:column;gap:12px"><div style="font-weight:600">{T(*L["table_title"])}</div>' +
+           table([T(h[0], h[1]) for h in L['headers']], rent_rows) +
+           (f'<div style="font-size:13px;color:#6A6258">{T(*L["table_note"])}</div>' if L.get('table_note') else '') + '</div>' +
+           f'<div style="font-size:13px;color:#6A6258">{T(*rent_foot)}</div>')
 parts.append(section(rentals))
 
 # --- our take (draft copy)
+class _D(dict):
+    def __missing__(self, k): return '0%'
+lv = _D(L)
+_notes = X.get('rent_notes', [])
 mon = month_en.split()[0]
 take = [
     (f"{mon} was quiet on both sides. Sales fell {G['sales_yoy'][1:]} from a year ago and new listings fell {G['new_yoy'][1:]}, so buyers and sellers both held back. "
@@ -287,9 +257,9 @@ parts.append(section(head(T('OUR TAKE', '我们的看法'), T('What this means',
 SRC = "color:inherit;text-underline-offset:4px"
 sources = (head(T('SOURCES AND NOTES', '资料来源与说明')) +
            f'<div style="display:flex;flex-direction:column;gap:12px;color:#4A443B">'
-           f'<div>{T("Greater Vancouver REALTORS®, news release “" + G["release_title"] + ",” " + G["release_date"] + ".", "大温哥华地产商会（GVR）新闻稿《" + G["release_title"] + "》，" + G["release_date"] + "。")} '
-           f'<a href="{G["release_url"]}" target="_blank" rel="noopener" style="{SRC}">{T("Read the release", "查看新闻稿")}</a></div>'
-           f'<div>{T("liv.rent, " + L["report_title"] + ".", "liv.rent，2026 年 10 月大温哥华租金报告。")} '
+           f'<div>{T(*G.get("source_line", ["Greater Vancouver REALTORS®, news release “" + G["release_title"] + ",” " + G["release_date"] + ".", "大温哥华地产商会（GVR）新闻稿《" + G["release_title"] + "》，" + G["release_date"] + "。"]))} '
+           f'<a href="{G["release_url"]}" target="_blank" rel="noopener" style="{SRC}">{T(*G.get("link_label", ["Read the release", "查看新闻稿"]))}</a></div>'
+           f'<div>{T(*L["source_line"])} '
            f'<a href="{L["report_url"]}" target="_blank" rel="noopener" style="{SRC}">{T("Read the report", "查看报告")}</a></div>'
            f'<div style="font-size:14px;color:#6A6258">{T("Benchmark prices are MLS® Home Price Index (HPI) figures. Information is drawn from the sources above, believed reliable but not guaranteed, and may be revised. This report is general information, not advice.", "基准价格为 MLS® 房价指数（HPI）数据。信息来自上述资料，相信可靠但不作保证，且可能被修订。本报告仅为一般信息，不构成建议。")}</div>'
            f'</div>')
@@ -415,7 +385,7 @@ elif a.mode == 'artifact':
     out = (f'<title>{E(title)}</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n{fonts}\n<style>:root{{color-scheme:light}}{css}</style>\n{body}\n')
 else:
     out = (f'<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-           f'<title>{E(title)}</title>\n<meta name="description" content="Monthly Metro Vancouver home sales, prices and rents for {E(month_en)}, from the Greater Vancouver REALTORS® and liv.rent.">\n'
+           f'<title>{E(title)}</title>\n<meta name="description" content="Monthly Metro Vancouver home sales, prices and rents for {E(month_en)}, from the Greater Vancouver REALTORS® and {E(RS)}.">\n'
            f'{fonts}\n<style>{css}</style>\n</head>\n<body>\n{body}\n</body>\n</html>\n')
 open(a.out, 'w').write(out)
 print('wrote', a.out, len(out))
