@@ -386,6 +386,6 @@ elif a.mode == 'artifact':
 else:
     out = (f'<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
            f'<title>{E(title)}</title>\n<meta name="description" content="Monthly Metro Vancouver home sales, prices and rents for {E(month_en)}, from the Greater Vancouver REALTORS® and {E(RS)}.">\n'
-           f'{fonts}\n<style>{css}</style>\n</head>\n<body>\n{body}\n</body>\n</html>\n')
+           f'{fonts}\n<script data-goatcounter="https://vivianjiang.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n<style>{css}</style>\n</head>\n<body>\n{body}\n</body>\n</html>\n')
 open(a.out, 'w').write(out)
 print('wrote', a.out, len(out))
