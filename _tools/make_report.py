@@ -144,38 +144,26 @@ parts.append(section(
     f'<p style="margin:0;color:#4A443B;font-size:19px">{T("Home sales, prices and rents across Metro Vancouver and its main areas, drawn from the Greater Vancouver REALTORS® and " + RS + ".", "大温哥华及主要地区的房屋成交、价格与租金概况，数据来自大温哥华地产商会（GVR）和 " + RS + "。")}</p>'
     f'</div>', pad='72px 24px 40px', gap=0))
 
-# --- neighbourhood tab (a picker over the board's own area tables)
-SALES_FOR = {  # price-table area -> sales-table row (the board reports sales for combined areas)
-    'Bowen Island': 'Bowen Island', 'Burnaby East': 'Burnaby', 'Burnaby North': 'Burnaby', 'Burnaby South': 'Burnaby',
-    'Coquitlam': 'Coquitlam', 'Ladner': 'Delta-South', 'Tsawwassen': 'Delta-South', 'Maple Ridge': 'Maple Ridge/Pitt Meadows',
-    'Pitt Meadows': 'Maple Ridge/Pitt Meadows', 'New Westminster': 'New Westminster', 'North Vancouver': 'North Vancouver',
-    'Port Coquitlam': 'Port Coquitlam', 'Port Moody': 'Port Moody/Belcarra', 'Richmond': 'Richmond', 'Squamish': 'Squamish',
-    'Sunshine Coast': 'Sunshine Coast', 'Vancouver East': 'Vancouver East', 'Vancouver West': 'Vancouver West',
-    'West Vancouver': 'West Vancouver/Howe Sound', 'Whistler': 'Whistler/Pemberton'}
-_sales = {r[0]: r for r in G['sales_areas']}
-_opts, _cards = '<option value="" data-zh="请选择社区">Choose a neighbourhood</option>', ''
-_tile = lambda lab_en, lab_zh, v: (f'<div style="flex:1 1 150px;min-width:0;background:#FBF9F5;border:1px solid #D9D0C2;padding:18px 20px"><div style="{EYE}">{T(lab_en, lab_zh)}</div>'
-                                   f'<div style="font-family:\'Cormorant Garamond\',Georgia,serif;font-size:32px;line-height:1.1;padding-top:6px">{v if v else "—"}</div></div>')
-for _i, (_en, _zh, _c, _d, _t, _ap) in enumerate(G['price_areas']):
-    _opts += f'<option value="{_i}" data-zh="{_zh}">{_en}</option>'
-    _s = _sales.get(SALES_FOR.get(_en, ''))
-    _sl = ''
-    if _s:
-        _sl = (f'<div style="font-size:15px;color:#4A443B">{T("Home sales in " + month_en.split()[0] + " for " + _s[0] + ": " + str(_s[2]) + " detached, " + str(_s[3]) + " attached, " + str(_s[4]) + " apartment.", month_zh + "（" + _s[1] + "）成交：独立屋 " + str(_s[2]) + "，联排及半独立 " + str(_s[3]) + "，公寓 " + str(_s[4]) + "。")}</div>')
-    _cards += (f'<div data-nb="{_i}" hidden style="display:none;flex-direction:column;gap:18px"><h3 style="margin:0;font-family:\'Cormorant Garamond\',Georgia,serif;font-weight:400;font-size:40px;line-height:1.1">{T(_en, _zh)}</h3>'
-               f'<div style="display:flex;flex-wrap:wrap;gap:16px">{_tile("ALL RESIDENTIAL", "所有住宅", _c)}{_tile("DETACHED", "独立屋", _d)}{_tile("TOWNHOUSE", "联排", _t)}{_tile("APARTMENT", "公寓", _ap)}</div>'
-               f'{_sl}<div style="font-size:14px;color:#6A6258">{T("MLS® HPI benchmark prices, " + month_en + ". A dash means the board shows no figure for that type. Source: Greater Vancouver REALTORS®.", "MLS® HPI 基准价格，" + month_zh + "。“—”表示地产商会未提供该类型数据。来源：大温哥华地产商会。")}</div></div>')
+# --- neighbourhood report request tab (a form; Vivian receives the details by email)
 _tabstyle = 'font:inherit;font-weight:600;font-size:16px;padding:12px 4px;margin-right:28px;background:none;border:0;border-bottom:3px solid transparent;color:#4A443B;cursor:pointer'
+_inp = "font:inherit;font-size:16px;padding:12px 14px;border:1px solid #BDB2A0;background:#FFFFFF;color:#1C1A17;border-radius:0;width:100%;box-sizing:border-box"
+_lab = lambda en, zh, inner: (f'<label style="display:flex;flex-direction:column;gap:6px;flex:1 1 240px;min-width:0"><span style="font-weight:600;font-size:13px;letter-spacing:0.08em;color:#4A443B">{T(en, zh)}</span>{inner}</label>')
+_areas = ''.join(f'<option value="{en}">' for en, *_ in G['price_areas'])
+nb_form = (f'<form id="nb-form" style="display:flex;flex-direction:column;gap:16px;max-width:760px">'
+           f'<div style="display:flex;flex-wrap:wrap;gap:16px">{_lab("First name", "名", f"<input name=first type=text required autocomplete=given-name style=\"{_inp}\">")}{_lab("Last name", "姓", f"<input name=last type=text required autocomplete=family-name style=\"{_inp}\">")}</div>'
+           f'<div style="display:flex;flex-wrap:wrap;gap:16px">{_lab("Email address", "电子邮件", f"<input name=email type=email required autocomplete=email style=\"{_inp}\">")}{_lab("Phone (optional)", "电话（选填）", f"<input name=phone type=tel autocomplete=tel style=\"{_inp}\">")}</div>'
+           f'<div style="display:flex;flex-wrap:wrap;gap:16px">{_lab("Neighbourhood", "社区", f"<input name=neighbourhood type=text list=nb-areas required placeholder=\"e.g. Kitsilano, Burnaby North\" style=\"{_inp}\"><datalist id=nb-areas>{_areas}</datalist>")}</div>'
+           f'{_lab("Anything else you would like me to look at? (optional)", "还有什么想让我关注的？（选填）", f"<textarea name=message rows=3 style=\"{_inp};resize:vertical\"></textarea>")}'
+           f'<input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">'
+           f'<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#4A443B"><input name="consent" type="checkbox" required style="margin-top:4px;flex:none"><span>{T("I agree that Vivian Jiang and Royal Pacific Realty Corp. may use my information to prepare and send me a neighbourhood report and to respond to my request.", "我同意 Vivian Jiang 和 Royal Pacific Realty Corp. 使用我的信息，为我准备并发送社区报告及回复我的请求。")}</span></label>'
+           f'<button type="submit" style="background:#1C1A17;color:#F5F1EA;border:0;font:inherit;font-weight:600;padding:14px 26px;min-height:44px;cursor:pointer;align-self:flex-start">{T("Request my report", "申请我的报告")}</button>'
+           f'<div id="nb-msg" role="status" style="font-size:15px;font-weight:600;display:none"></div></form>')
 nb_tabs = (f'<div role="tablist" style="display:flex;flex-wrap:wrap;border-bottom:1px solid #D9D0C2">'
            f'<button type="button" role="tab" id="tab-metro" data-tabbtn="metro" data-zh="大温哥华 · {month_zh}" style="{_tabstyle}">Metro Vancouver · {month_en}</button>'
-           f'<button type="button" role="tab" id="tab-nb" data-tabbtn="nb" data-zh="查看我的社区报告" style="{_tabstyle}">View My Neighbourhood Report</button></div>'
-           f'<div id="nb-panel" hidden style="display:none;flex-direction:column;gap:20px;padding-top:8px">'
-           f'<label for="nb-select" style="font-weight:600">{T("Which neighbourhood are you interested in?", "您关心哪个社区？")}</label>'
-           f'<select id="nb-select" style="font:inherit;font-size:17px;padding:12px 14px;min-height:44px;max-width:420px;width:100%;box-sizing:border-box;background:#FBF9F5;border:1px solid #1C1A17">{_opts}</select>'
-           f'<div id="nb-empty" style="color:#4A443B">{T("Choose a neighbourhood to see its benchmark prices by property type and the month’s sales.", "请选择社区，查看各类物业的基准价格和本月成交。")}</div>'
-           f'{_cards}'
-           f'<div style="font-size:15px;color:#4A443B">{T("Want a report on your own street or building? ", "想了解您所在街道或楼盘的情况？")}'
-           f'<a href="mailto:vivianjiang@royalpacific.com?subject=Neighbourhood%20report%20request" style="font-weight:600">{T("Ask Vivian", "联系 Vivian")}</a></div></div>')
+           f'<button type="button" role="tab" id="tab-nb" data-tabbtn="nb" data-zh="获取我的社区报告" style="{_tabstyle}">Get My Neighbourhood Report</button></div>'
+           f'<div id="nb-panel" hidden style="display:none;flex-direction:column;gap:18px;padding-top:8px">'
+           f'<p style="margin:0;color:#4A443B;max-width:640px">{T("Tell me which neighbourhood you are interested in and I will send you a report on it: prices, sales and what we are seeing in the area. I use your details only to prepare and send it.", "告诉我您关心的社区，我会发给您一份报告，包括价格、成交以及该区的最新情况。您的信息仅用于准备和发送报告。")}</p>'
+           f'{nb_form}</div>')
 parts.append(section(nb_tabs, pad='0 24px 32px', gap=20, sid='neighbourhood'))
 
 # --- at a glance
@@ -331,8 +319,7 @@ subscribe = (f'<section id="subscribe" style="background:#FBF9F5"><div style="ma
 NBJS = r"""
 (function () {
 var bm = document.querySelector('[data-tabbtn="metro"]'), bn = document.querySelector('[data-tabbtn="nb"]'), panel = document.getElementById('nb-panel');
-var sel = document.getElementById('nb-select'), empty = document.getElementById('nb-empty');
-if (!bm || !bn || !panel || !sel) return;
+if (!bm || !bn || !panel) return;
 function tab(w) {
   var nb = w === 'nb';
   panel.hidden = !nb; panel.style.display = nb ? 'flex' : 'none';
@@ -340,15 +327,26 @@ function tab(w) {
   bm.style.borderBottomColor = nb ? 'transparent' : '#8A6A3E'; bn.style.borderBottomColor = nb ? '#8A6A3E' : 'transparent';
   bm.style.color = nb ? '#4A443B' : '#1C1A17'; bn.style.color = nb ? '#1C1A17' : '#4A443B';
 }
-function show() {
-  var cs = document.querySelectorAll('[data-nb]');
-  for (var i = 0; i < cs.length; i++) { var on = cs[i].getAttribute('data-nb') === sel.value; cs[i].hidden = !on; cs[i].style.display = on ? 'flex' : 'none'; }
-  empty.style.display = sel.value === '' ? 'block' : 'none';
-}
 bm.addEventListener('click', function () { tab('metro'); });
 bn.addEventListener('click', function () { tab('nb'); });
-sel.addEventListener('change', show);
-tab(location.hash === '#neighbourhood' ? 'nb' : 'metro'); show();
+tab(location.hash === '#neighbourhood' ? 'nb' : 'metro');
+var f = document.getElementById('nb-form'); if (!f) return;
+var msg = document.getElementById('nb-msg'), btn = f.querySelector('button[type=submit]');
+var M = {
+  ok: ['Thank you. I have your request and will send your neighbourhood report by email.', '谢谢，我已收到您的申请，会通过电子邮件把社区报告发给您。'],
+  bad: ['Sorry, that could not be sent. Please email vivianjiang@royalpacific.com and mention your neighbourhood.', '抱歉，提交失败。请发邮件至 vivianjiang@royalpacific.com 并注明您的社区。']
+};
+function say(k, ok) { msg.style.display = 'block'; msg.style.color = ok ? '#2F6B3F' : '#9B2C2C'; msg.setAttribute('data-zh', M[k][1]); msg.textContent = (document.documentElement.lang === 'zh-CN') ? M[k][1] : M[k][0]; }
+f.addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (f.elements._honey.value) return;
+  var d = { name: f.elements.first.value + ' ' + f.elements.last.value, email: f.elements.email.value, phone: f.elements.phone.value || '(not given)', neighbourhood: f.elements.neighbourhood.value, message: f.elements.message.value || '(none)', consent: 'Agreed to be contacted about a neighbourhood report', _subject: 'Neighbourhood report request: ' + f.elements.neighbourhood.value };
+  btn.disabled = true;
+  fetch('https://formsubmit.co/ajax/vivianjiang@royalpacific.com', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(d) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (j && (j.success === true || j.success === 'true')) { f.reset(); say('ok', true); btn.style.display = 'none'; } else { throw 0; } })
+    .catch(function () { say('bad', false); btn.disabled = false; });
+});
 })();
 """
 
