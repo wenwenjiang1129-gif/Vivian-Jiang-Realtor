@@ -159,12 +159,12 @@ nb_form = (f'<form id="nb-form" style="display:flex;flex-direction:column;gap:16
            f'<button type="submit" style="background:#1C1A17;color:#F5F1EA;border:0;font:inherit;font-weight:600;padding:14px 26px;min-height:44px;cursor:pointer;align-self:flex-start">{T("Request my report", "申请我的报告")}</button>'
            f'<div id="nb-msg" role="status" style="font-size:15px;font-weight:600;display:none"></div></form>')
 nb_tabs = (f'<div role="tablist" style="display:flex;flex-wrap:wrap;border-bottom:1px solid #D9D0C2">'
-           f'<button type="button" role="tab" id="tab-metro" data-tabbtn="metro" data-zh="大温哥华 · {month_zh}" style="{_tabstyle}">Metro Vancouver · {month_en}</button>'
-           f'<button type="button" role="tab" id="tab-nb" data-tabbtn="nb" data-zh="获取我的社区报告" style="{_tabstyle}">Get My Neighbourhood Report</button></div>'
-           f'<div id="nb-panel" hidden style="display:none;flex-direction:column;gap:18px;padding-top:8px">'
+           f'<div role="tab" aria-selected="true" data-zh="市场与社区报告" style="{_tabstyle};cursor:default;border-bottom-color:#8A6A3E;color:#1C1A17">Market &amp; Neighbourhood Report</div></div>'
+           f'<div id="nb-panel" style="display:flex;flex-direction:column;gap:18px;background:#FBF9F5;border:1px solid #D9D0C2;padding:28px 28px 32px">'
+           f'<h2 style="margin:0;font-family:\'Cormorant Garamond\',Georgia,serif;font-weight:400;font-size:34px;line-height:1.1">{T("Get My Neighbourhood Report", "获取我的社区报告")}</h2>'
            f'<p style="margin:0;color:#4A443B;max-width:640px">{T("Tell me which neighbourhood you are interested in and I will send you a report on it: prices, sales and what we are seeing in the area. I use your details only to prepare and send it.", "告诉我您关心的社区，我会发给您一份报告，包括价格、成交以及该区的最新情况。您的信息仅用于准备和发送报告。")}</p>'
            f'{nb_form}</div>')
-parts.append(section(nb_tabs, pad='0 24px 32px', gap=20, sid='neighbourhood'))
+parts.append(section(nb_tabs, pad='0 24px 40px', gap=20, sid='neighbourhood'))
 
 # --- at a glance
 glance = head(T('THE MONTH AT A GLANCE', '本月概览'), T('What happened in ' + month_en.split()[0], '本月发生了什么'))
@@ -318,18 +318,6 @@ subscribe = (f'<section id="subscribe" style="background:#FBF9F5"><div style="ma
 
 NBJS = r"""
 (function () {
-var bm = document.querySelector('[data-tabbtn="metro"]'), bn = document.querySelector('[data-tabbtn="nb"]'), panel = document.getElementById('nb-panel');
-if (!bm || !bn || !panel) return;
-function tab(w) {
-  var nb = w === 'nb';
-  panel.hidden = !nb; panel.style.display = nb ? 'flex' : 'none';
-  bm.setAttribute('aria-selected', nb ? 'false' : 'true'); bn.setAttribute('aria-selected', nb ? 'true' : 'false');
-  bm.style.borderBottomColor = nb ? 'transparent' : '#8A6A3E'; bn.style.borderBottomColor = nb ? '#8A6A3E' : 'transparent';
-  bm.style.color = nb ? '#4A443B' : '#1C1A17'; bn.style.color = nb ? '#1C1A17' : '#4A443B';
-}
-bm.addEventListener('click', function () { tab('metro'); });
-bn.addEventListener('click', function () { tab('nb'); });
-tab(location.hash === '#neighbourhood' ? 'nb' : 'metro');
 var f = document.getElementById('nb-form'); if (!f) return;
 var msg = document.getElementById('nb-msg'), btn = f.querySelector('button[type=submit]');
 var M = {
