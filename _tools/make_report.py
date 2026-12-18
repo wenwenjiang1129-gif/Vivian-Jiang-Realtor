@@ -144,6 +144,40 @@ parts.append(section(
     f'<p style="margin:0;color:#4A443B;font-size:19px">{T("Home sales, prices and rents across Metro Vancouver and its main areas, drawn from the Greater Vancouver REALTORS® and " + RS + ".", "大温哥华及主要地区的房屋成交、价格与租金概况，数据来自大温哥华地产商会（GVR）和 " + RS + "。")}</p>'
     f'</div>', pad='72px 24px 40px', gap=0))
 
+# --- neighbourhood tab (a picker over the board's own area tables)
+SALES_FOR = {  # price-table area -> sales-table row (the board reports sales for combined areas)
+    'Bowen Island': 'Bowen Island', 'Burnaby East': 'Burnaby', 'Burnaby North': 'Burnaby', 'Burnaby South': 'Burnaby',
+    'Coquitlam': 'Coquitlam', 'Ladner': 'Delta-South', 'Tsawwassen': 'Delta-South', 'Maple Ridge': 'Maple Ridge/Pitt Meadows',
+    'Pitt Meadows': 'Maple Ridge/Pitt Meadows', 'New Westminster': 'New Westminster', 'North Vancouver': 'North Vancouver',
+    'Port Coquitlam': 'Port Coquitlam', 'Port Moody': 'Port Moody/Belcarra', 'Richmond': 'Richmond', 'Squamish': 'Squamish',
+    'Sunshine Coast': 'Sunshine Coast', 'Vancouver East': 'Vancouver East', 'Vancouver West': 'Vancouver West',
+    'West Vancouver': 'West Vancouver/Howe Sound', 'Whistler': 'Whistler/Pemberton'}
+_sales = {r[0]: r for r in G['sales_areas']}
+_opts, _cards = '<option value="" data-zh="请选择社区">Choose a neighbourhood</option>', ''
+_tile = lambda lab_en, lab_zh, v: (f'<div style="flex:1 1 150px;min-width:0;background:#FBF9F5;border:1px solid #D9D0C2;padding:18px 20px"><div style="{EYE}">{T(lab_en, lab_zh)}</div>'
+                                   f'<div style="font-family:\'Cormorant Garamond\',Georgia,serif;font-size:32px;line-height:1.1;padding-top:6px">{v if v else "—"}</div></div>')
+for _i, (_en, _zh, _c, _d, _t, _ap) in enumerate(G['price_areas']):
+    _opts += f'<option value="{_i}" data-zh="{_zh}">{_en}</option>'
+    _s = _sales.get(SALES_FOR.get(_en, ''))
+    _sl = ''
+    if _s:
+        _sl = (f'<div style="font-size:15px;color:#4A443B">{T("Home sales in " + month_en.split()[0] + " for " + _s[0] + ": " + str(_s[2]) + " detached, " + str(_s[3]) + " attached, " + str(_s[4]) + " apartment.", month_zh + "（" + _s[1] + "）成交：独立屋 " + str(_s[2]) + "，联排及半独立 " + str(_s[3]) + "，公寓 " + str(_s[4]) + "。")}</div>')
+    _cards += (f'<div data-nb="{_i}" hidden style="display:none;flex-direction:column;gap:18px"><h3 style="margin:0;font-family:\'Cormorant Garamond\',Georgia,serif;font-weight:400;font-size:40px;line-height:1.1">{T(_en, _zh)}</h3>'
+               f'<div style="display:flex;flex-wrap:wrap;gap:16px">{_tile("ALL RESIDENTIAL", "所有住宅", _c)}{_tile("DETACHED", "独立屋", _d)}{_tile("TOWNHOUSE", "联排", _t)}{_tile("APARTMENT", "公寓", _ap)}</div>'
+               f'{_sl}<div style="font-size:14px;color:#6A6258">{T("MLS® HPI benchmark prices, " + month_en + ". A dash means the board shows no figure for that type. Source: Greater Vancouver REALTORS®.", "MLS® HPI 基准价格，" + month_zh + "。“—”表示地产商会未提供该类型数据。来源：大温哥华地产商会。")}</div></div>')
+_tabstyle = 'font:inherit;font-weight:600;font-size:16px;padding:12px 4px;margin-right:28px;background:none;border:0;border-bottom:3px solid transparent;color:#4A443B;cursor:pointer'
+nb_tabs = (f'<div role="tablist" style="display:flex;flex-wrap:wrap;border-bottom:1px solid #D9D0C2">'
+           f'<button type="button" role="tab" id="tab-metro" data-tabbtn="metro" data-zh="大温哥华 · {month_zh}" style="{_tabstyle}">Metro Vancouver · {month_en}</button>'
+           f'<button type="button" role="tab" id="tab-nb" data-tabbtn="nb" data-zh="查看我的社区报告" style="{_tabstyle}">View My Neighbourhood Report</button></div>'
+           f'<div id="nb-panel" hidden style="display:none;flex-direction:column;gap:20px;padding-top:8px">'
+           f'<label for="nb-select" style="font-weight:600">{T("Which neighbourhood are you interested in?", "您关心哪个社区？")}</label>'
+           f'<select id="nb-select" style="font:inherit;font-size:17px;padding:12px 14px;min-height:44px;max-width:420px;width:100%;box-sizing:border-box;background:#FBF9F5;border:1px solid #1C1A17">{_opts}</select>'
+           f'<div id="nb-empty" style="color:#4A443B">{T("Choose a neighbourhood to see its benchmark prices by property type and the month’s sales.", "请选择社区，查看各类物业的基准价格和本月成交。")}</div>'
+           f'{_cards}'
+           f'<div style="font-size:15px;color:#4A443B">{T("Want a report on your own street or building? ", "想了解您所在街道或楼盘的情况？")}'
+           f'<a href="mailto:vivianjiang@royalpacific.com?subject=Neighbourhood%20report%20request" style="font-weight:600">{T("Ask Vivian", "联系 Vivian")}</a></div></div>')
+parts.append(section(nb_tabs, pad='0 24px 32px', gap=20, sid='neighbourhood'))
+
 # --- at a glance
 glance = head(T('THE MONTH AT A GLANCE', '本月概览'), T('What happened in ' + month_en.split()[0], '本月发生了什么'))
 cards = ''.join([
@@ -294,6 +328,30 @@ subscribe = (f'<section id="subscribe" style="background:#FBF9F5"><div style="ma
     f'<div style="font-size:13px;color:#6A6258">{T("Sent by Vivian Jiang Personal Real Estate Corporation, Royal Pacific Realty Corp., 1200 West 73rd Avenue, Vancouver, BC. Questions: vivianjiang@royalpacific.com.", "发送方：Vivian Jiang Personal Real Estate Corporation，Royal Pacific Realty Corp.，1200 West 73rd Avenue, Vancouver, BC。如有疑问：vivianjiang@royalpacific.com。")}</div>'
     f'</form></div></section>')
 
+NBJS = r"""
+(function () {
+var bm = document.querySelector('[data-tabbtn="metro"]'), bn = document.querySelector('[data-tabbtn="nb"]'), panel = document.getElementById('nb-panel');
+var sel = document.getElementById('nb-select'), empty = document.getElementById('nb-empty');
+if (!bm || !bn || !panel || !sel) return;
+function tab(w) {
+  var nb = w === 'nb';
+  panel.hidden = !nb; panel.style.display = nb ? 'flex' : 'none';
+  bm.setAttribute('aria-selected', nb ? 'false' : 'true'); bn.setAttribute('aria-selected', nb ? 'true' : 'false');
+  bm.style.borderBottomColor = nb ? 'transparent' : '#8A6A3E'; bn.style.borderBottomColor = nb ? '#8A6A3E' : 'transparent';
+  bm.style.color = nb ? '#4A443B' : '#1C1A17'; bn.style.color = nb ? '#1C1A17' : '#4A443B';
+}
+function show() {
+  var cs = document.querySelectorAll('[data-nb]');
+  for (var i = 0; i < cs.length; i++) { var on = cs[i].getAttribute('data-nb') === sel.value; cs[i].hidden = !on; cs[i].style.display = on ? 'flex' : 'none'; }
+  empty.style.display = sel.value === '' ? 'block' : 'none';
+}
+bm.addEventListener('click', function () { tab('metro'); });
+bn.addEventListener('click', function () { tab('nb'); });
+sel.addEventListener('change', show);
+tab(location.hash === '#neighbourhood' ? 'nb' : 'metro'); show();
+})();
+"""
+
 SUBJS = r"""
 (function () {
 var f = document.getElementById('sub-form'); if (!f) return;
@@ -366,7 +424,7 @@ setInterval(sync, 700);
 sync();
 })();
 </script>'''
-SCRIPT = SCRIPT.replace('</script>', SUBJS + '</script>')
+SCRIPT = SCRIPT.replace('</script>', SUBJS + NBJS + '</script>')
 
 title = f'Metro Vancouver Market Report, {month_en}'
 css = ("body{margin:0;font-variant-numeric:lining-nums;background:#F5F1EA}"
