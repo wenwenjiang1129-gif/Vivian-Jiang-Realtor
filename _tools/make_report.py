@@ -160,11 +160,15 @@ nb_form = (f'<form id="nb-form" style="display:flex;flex-direction:column;gap:16
            f'<div id="nb-msg" role="status" style="font-size:15px;font-weight:600;display:none"></div></form>')
 nb_tabs = (f'<div role="tablist" style="display:flex;flex-wrap:wrap;border-bottom:1px solid #D9D0C2">'
            f'<div role="tab" aria-selected="true" data-zh="市场与社区报告" style="{_tabstyle};cursor:default;border-bottom-color:#8A6A3E;color:#1C1A17">Market &amp; Neighbourhood Report</div></div>'
-           f'<div id="nb-panel" style="display:flex;flex-direction:column;gap:18px;background:#FBF9F5;border:1px solid #D9D0C2;padding:28px 28px 32px">'
-           f'<h2 style="margin:0;font-family:\'Cormorant Garamond\',Georgia,serif;font-weight:400;font-size:34px;line-height:1.1">{T("Get My Neighbourhood Report", "获取我的社区报告")}</h2>'
-           f'<p style="margin:0;color:#4A443B;max-width:640px">{T("Tell me which neighbourhood you are interested in and I will send you a report on it: prices, sales and what we are seeing in the area. I use your details only to prepare and send it.", "告诉我您关心的社区，我会发给您一份报告，包括价格、成交以及该区的最新情况。您的信息仅用于准备和发送报告。")}</p>'
-           f'{nb_form}</div>')
-parts.append(section(nb_tabs, pad='0 24px 40px', gap=20, sid='neighbourhood'))
+           f'<div id="nb-panel" style="background:#FBF9F5;border:1px solid #D9D0C2;padding:20px 24px;display:flex;flex-direction:column;gap:18px">'
+           f'<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px">'
+           f'<div style="min-width:0;flex:1 1 320px"><div style="font-family:\'Cormorant Garamond\',Georgia,serif;font-size:28px;line-height:1.15">{T("Get My Neighbourhood Report", "获取我的社区报告")}</div>'
+           f'<div style="color:#4A443B;font-size:15px;padding-top:4px">{T("Prices, sales and what we are seeing in your area, sent to you by email.", "您所在社区的价格、成交及最新情况，通过电子邮件发送给您。")}</div></div>'
+           f'<button type="button" id="nb-toggle" aria-expanded="false" aria-controls="nb-form-wrap" data-zh="申请报告" style="background:#1C1A17;color:#F5F1EA;border:0;font:inherit;font-weight:600;padding:14px 26px;min-height:44px;cursor:pointer">Request a report</button></div>'
+           f'<div id="nb-form-wrap" hidden style="display:none;flex-direction:column;gap:16px;border-top:1px solid #D9D0C2;padding-top:18px">'
+           f'<p style="margin:0;color:#4A443B;max-width:640px">{T("Tell me which neighbourhood you are interested in and I will send you a report on it. I use your details only to prepare and send it.", "告诉我您关心的社区，我会发给您一份报告。您的信息仅用于准备和发送报告。")}</p>'
+           f'{nb_form}</div></div>')
+parts.append(section(nb_tabs, pad='0 24px 32px', gap=20, sid='neighbourhood'))
 
 # --- at a glance
 glance = head(T('THE MONTH AT A GLANCE', '本月概览'), T('What happened in ' + month_en.split()[0], '本月发生了什么'))
@@ -318,6 +322,9 @@ subscribe = (f'<section id="subscribe" style="background:#FBF9F5"><div style="ma
 
 NBJS = r"""
 (function () {
+var tg = document.getElementById('nb-toggle'), wrap = document.getElementById('nb-form-wrap');
+function openNb(o) { if (!tg || !wrap) return; wrap.hidden = !o; wrap.style.display = o ? 'flex' : 'none'; tg.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+if (tg) { tg.addEventListener('click', function () { openNb(wrap.hidden); }); if (location.hash === '#neighbourhood') openNb(true); }
 var f = document.getElementById('nb-form'); if (!f) return;
 var msg = document.getElementById('nb-msg'), btn = f.querySelector('button[type=submit]');
 var M = {
