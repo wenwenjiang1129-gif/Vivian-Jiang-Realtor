@@ -16,6 +16,8 @@ RS = L.get('source', 'liv.rent')
 SITE = 'https://www.vivianjiang.ca'
 
 
+ANALYTICS = open(__import__('os').path.join(__import__('os').path.dirname(__file__), 'analytics_snippet.html')).read().strip()
+
 def T(en, zh, tag='span', style=''):
     st = f' style="{style}"' if style else ''
     return f'<{tag}{st} data-zh="{E(zh, quote=True)}">{E(en)}</{tag}>'
@@ -384,7 +386,7 @@ if a.mode == 'dc':
 elif a.mode == 'artifact':
     out = (f'<title>{E(title)}</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n{fonts}\n<style>:root{{color-scheme:light}}{css}</style>\n{body}\n')
 else:
-    out = (f'<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    out = (f'<!doctype html>\n<html lang="en">\n<head>\n{ANALYTICS}\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
            f'<title>{E(title)}</title>\n<meta name="description" content="Monthly Metro Vancouver home sales, prices and rents for {E(month_en)}, from the Greater Vancouver REALTORS® and {E(RS)}.">\n'
            f'{fonts}\n<script data-goatcounter="https://vivianjiang.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n<style>{css}</style>\n</head>\n<body>\n{body}\n</body>\n</html>\n')
 open(a.out, 'w').write(out)

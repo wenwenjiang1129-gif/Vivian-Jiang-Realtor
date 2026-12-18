@@ -1,6 +1,27 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P246GBNJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<script>
+  /* Click events for Google Tag Manager. Only the event name and the page section are sent; no addresses, numbers or names. */
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '', ev = null;
+    if (a.getAttribute('data-topic') === '15-minute consultation') ev = 'consultation_click';
+    else if (/^tel:/i.test(href)) ev = 'phone_click';
+    else if (/^mailto:/i.test(href) && !a.hasAttribute('data-topic')) ev = 'email_click';
+    if (!ev) return;
+    var s = a.closest('section'), loc = (s && (s.id || s.getAttribute('data-section'))) || 'page';
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: ev, link_location: loc, page_path: location.pathname });
+  }, true);
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>5189 Madeira Court</title>
