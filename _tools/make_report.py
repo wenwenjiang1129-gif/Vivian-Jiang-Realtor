@@ -158,8 +158,7 @@ nb_form = (f'<form id="nb-form" style="display:flex;flex-direction:column;gap:16
            f'<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#4A443B"><input name="consent" type="checkbox" required style="margin-top:4px;flex:none"><span>{T("I agree that Vivian Jiang and Royal Pacific Realty Corp. may use my information to prepare and send me a neighbourhood report and to respond to my request.", "我同意 Vivian Jiang 和 Royal Pacific Realty Corp. 使用我的信息，为我准备并发送社区报告及回复我的请求。")}</span></label>'
            f'<button type="submit" style="background:#1C1A17;color:#F5F1EA;border:0;font:inherit;font-weight:600;padding:14px 26px;min-height:44px;cursor:pointer;align-self:flex-start">{T("Request my report", "申请我的报告")}</button>'
            f'<div id="nb-msg" role="status" style="font-size:15px;font-weight:600;display:none"></div></form>')
-nb_tabs = (f'<div role="tablist" style="display:flex;flex-wrap:wrap;border-bottom:1px solid #D9D0C2">'
-           f'<div role="tab" aria-selected="true" data-zh="市场与社区报告" style="{_tabstyle};cursor:default;border-bottom-color:#8A6A3E;color:#1C1A17">Market &amp; Neighbourhood Report</div></div>'
+nb_tabs = (
            f'<div id="nb-panel" style="background:#FBF9F5;border:1px solid #D9D0C2;padding:20px 24px;display:flex;flex-direction:column;gap:18px">'
            f'<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px">'
            f'<div style="min-width:0;flex:1 1 320px"><div style="font-family:\'Cormorant Garamond\',Georgia,serif;font-size:28px;line-height:1.15">{T("Get My Neighbourhood Report", "获取我的社区报告")}</div>'
