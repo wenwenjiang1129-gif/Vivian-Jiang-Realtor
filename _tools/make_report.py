@@ -144,6 +144,28 @@ parts.append(section(
     f'<p style="margin:0;color:#4A443B;font-size:19px">{T("Home sales, prices and rents across Metro Vancouver and its main areas, drawn from the Greater Vancouver REALTORS® and " + RS + ".", "大温哥华及主要地区的房屋成交、价格与租金概况，数据来自大温哥华地产商会（GVR）和 " + RS + "。")}</p>'
     f'</div>', pad='72px 24px 40px', gap=0))
 
+# --- neighbourhood report request tab (a form; Vivian receives the details by email)
+_tabstyle = 'font:inherit;font-weight:600;font-size:16px;padding:12px 4px;margin-right:28px;background:none;border:0;border-bottom:3px solid transparent;color:#4A443B;cursor:pointer'
+_inp = "font:inherit;font-size:16px;padding:12px 14px;border:1px solid #BDB2A0;background:#FFFFFF;color:#1C1A17;border-radius:0;width:100%;box-sizing:border-box"
+_lab = lambda en, zh, inner: (f'<label style="display:flex;flex-direction:column;gap:6px;flex:1 1 240px;min-width:0"><span style="font-weight:600;font-size:13px;letter-spacing:0.08em;color:#4A443B">{T(en, zh)}</span>{inner}</label>')
+_areas = ''.join(f'<option value="{en}">' for en, *_ in G['price_areas'])
+nb_form = (f'<form id="nb-form" style="display:flex;flex-direction:column;gap:16px;max-width:760px">'
+           f'<div style="display:flex;flex-wrap:wrap;gap:16px">{_lab("First name", "名", f"<input name=first type=text required autocomplete=given-name style=\"{_inp}\">")}{_lab("Last name", "姓", f"<input name=last type=text required autocomplete=family-name style=\"{_inp}\">")}</div>'
+           f'<div style="display:flex;flex-wrap:wrap;gap:16px">{_lab("Email address", "电子邮件", f"<input name=email type=email required autocomplete=email style=\"{_inp}\">")}{_lab("Phone (optional)", "电话（选填）", f"<input name=phone type=tel autocomplete=tel style=\"{_inp}\">")}</div>'
+           f'<div style="display:flex;flex-wrap:wrap;gap:16px">{_lab("Neighbourhood", "社区", f"<input name=neighbourhood type=text list=nb-areas required placeholder=\"e.g. Kitsilano, Burnaby North\" style=\"{_inp}\"><datalist id=nb-areas>{_areas}</datalist>")}</div>'
+           f'{_lab("Anything else you would like me to look at? (optional)", "还有什么想让我关注的？（选填）", f"<textarea name=message rows=3 style=\"{_inp};resize:vertical\"></textarea>")}'
+           f'<input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">'
+           f'<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#4A443B"><input name="consent" type="checkbox" required style="margin-top:4px;flex:none"><span>{T("I agree that Vivian Jiang and Royal Pacific Realty Corp. may use my information to prepare and send me a neighbourhood report and to respond to my request.", "我同意 Vivian Jiang 和 Royal Pacific Realty Corp. 使用我的信息，为我准备并发送社区报告及回复我的请求。")}</span></label>'
+           f'<button type="submit" style="background:#1C1A17;color:#F5F1EA;border:0;font:inherit;font-weight:600;padding:14px 26px;min-height:44px;cursor:pointer;align-self:flex-start">{T("Request my report", "申请我的报告")}</button>'
+           f'<div id="nb-msg" role="status" style="font-size:15px;font-weight:600;display:none"></div></form>')
+nb_tabs = (f'<div role="tablist" style="display:flex;flex-wrap:wrap;border-bottom:1px solid #D9D0C2">'
+           f'<div role="tab" aria-selected="true" data-zh="市场与社区报告" style="{_tabstyle};cursor:default;border-bottom-color:#8A6A3E;color:#1C1A17">Market &amp; Neighbourhood Report</div></div>'
+           f'<div id="nb-panel" style="display:flex;flex-direction:column;gap:18px;background:#FBF9F5;border:1px solid #D9D0C2;padding:28px 28px 32px">'
+           f'<h2 style="margin:0;font-family:\'Cormorant Garamond\',Georgia,serif;font-weight:400;font-size:34px;line-height:1.1">{T("Get My Neighbourhood Report", "获取我的社区报告")}</h2>'
+           f'<p style="margin:0;color:#4A443B;max-width:640px">{T("Tell me which neighbourhood you are interested in and I will send you a report on it: prices, sales and what we are seeing in the area. I use your details only to prepare and send it.", "告诉我您关心的社区，我会发给您一份报告，包括价格、成交以及该区的最新情况。您的信息仅用于准备和发送报告。")}</p>'
+           f'{nb_form}</div>')
+parts.append(section(nb_tabs, pad='0 24px 40px', gap=20, sid='neighbourhood'))
+
 # --- at a glance
 glance = head(T('THE MONTH AT A GLANCE', '本月概览'), T('What happened in ' + month_en.split()[0], '本月发生了什么'))
 cards = ''.join([
@@ -294,6 +316,28 @@ subscribe = (f'<section id="subscribe" style="background:#FBF9F5"><div style="ma
     f'<div style="font-size:13px;color:#6A6258">{T("Sent by Vivian Jiang Personal Real Estate Corporation, Royal Pacific Realty Corp., 1200 West 73rd Avenue, Vancouver, BC. Questions: vivianjiang@royalpacific.com.", "发送方：Vivian Jiang Personal Real Estate Corporation，Royal Pacific Realty Corp.，1200 West 73rd Avenue, Vancouver, BC。如有疑问：vivianjiang@royalpacific.com。")}</div>'
     f'</form></div></section>')
 
+NBJS = r"""
+(function () {
+var f = document.getElementById('nb-form'); if (!f) return;
+var msg = document.getElementById('nb-msg'), btn = f.querySelector('button[type=submit]');
+var M = {
+  ok: ['Thank you. I have your request and will send your neighbourhood report by email.', '谢谢，我已收到您的申请，会通过电子邮件把社区报告发给您。'],
+  bad: ['Sorry, that could not be sent. Please email vivianjiang@royalpacific.com and mention your neighbourhood.', '抱歉，提交失败。请发邮件至 vivianjiang@royalpacific.com 并注明您的社区。']
+};
+function say(k, ok) { msg.style.display = 'block'; msg.style.color = ok ? '#2F6B3F' : '#9B2C2C'; msg.setAttribute('data-zh', M[k][1]); msg.textContent = (document.documentElement.lang === 'zh-CN') ? M[k][1] : M[k][0]; }
+f.addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (f.elements._honey.value) return;
+  var d = { name: f.elements.first.value + ' ' + f.elements.last.value, email: f.elements.email.value, phone: f.elements.phone.value || '(not given)', neighbourhood: f.elements.neighbourhood.value, message: f.elements.message.value || '(none)', consent: 'Agreed to be contacted about a neighbourhood report', _subject: 'Neighbourhood report request: ' + f.elements.neighbourhood.value };
+  btn.disabled = true;
+  fetch('https://formsubmit.co/ajax/vivianjiang@royalpacific.com', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(d) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (j && (j.success === true || j.success === 'true')) { f.reset(); say('ok', true); btn.style.display = 'none'; } else { throw 0; } })
+    .catch(function () { say('bad', false); btn.disabled = false; });
+});
+})();
+"""
+
 SUBJS = r"""
 (function () {
 var f = document.getElementById('sub-form'); if (!f) return;
@@ -366,7 +410,7 @@ setInterval(sync, 700);
 sync();
 })();
 </script>'''
-SCRIPT = SCRIPT.replace('</script>', SUBJS + '</script>')
+SCRIPT = SCRIPT.replace('</script>', SUBJS + NBJS + '</script>')
 
 title = f'Metro Vancouver Market Report, {month_en}'
 css = ("body{margin:0;font-variant-numeric:lining-nums;background:#F5F1EA}"
